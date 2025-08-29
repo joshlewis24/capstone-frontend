@@ -10,8 +10,6 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const accessToken = localStorage.getItem('accessToken');
     if (accessToken) {
-      // You might want to verify the token with the backend here
-      // For simplicity, we'll just assume the user is logged in if a token exists
       setUser({ loggedIn: true });
     }
     setLoading(false);

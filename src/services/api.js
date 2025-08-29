@@ -1,3 +1,5 @@
+
+// src/services/api.js
 import axios from 'axios';
 
 const api = axios.create({
@@ -25,7 +27,7 @@ api.interceptors.response.use(
   },
   async (error) => {
     const originalRequest = error.config;
-    if (error.response.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
       try {
         const { data } = await axios.post('http://localhost:8080/auth/refreshtoken');
@@ -43,6 +45,5 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-
 
 export default api;
