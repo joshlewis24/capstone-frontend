@@ -1,47 +1,64 @@
-
-// src/services/api.js
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://localhost:8080', // Adjust this to your backend URL
+  baseURL: 'http://localhost:8080'
 });
 
-// Request interceptor to add the access token to the headers
+// Add request interceptor
 api.interceptors.request.use(
   (config) => {
     const accessToken = localStorage.getItem('accessToken');
+    const tokenType = localStorage.getItem('tokenType');
+
     if (accessToken) {
-      config.headers['Authorization'] = `Bearer ${accessToken}`;
+      config.headers['Authorization'] = `${tokenType || 'Bearer'} ${accessToken}`;
     }
+
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
-// Response interceptor to handle token refresh
+// Add response interceptor
 api.interceptors.response.use(
-  (response) => {
-    return response;
-  },
+  (response) => response,
   async (error) => {
     const originalRequest = error.config;
-    if (error.response?.status === 401 && !originalRequest._retry) {
+
+    if (error.response?.status === 403 && !originalRequest._retry) {
       originalRequest._retry = true;
+      const refreshToken = localStorage.getItem('refreshToken');
+
+      if (!refreshToken) {
+        localStorage.clear();
+        window.location.href = '/login';
+        return Promise.reject(error);
+      }
+
       try {
-        const { data } = await axios.post('http://localhost:8080/auth/refreshtoken');
-        localStorage.setItem('accessToken', data.accessToken);
-        api.defaults.headers.common['Authorization'] = 'Bearer ' + data.accessToken;
+        // Use `api.post` to ensure baseURL is applied
+        const { data } = await api.post('/auth/refresh', { refreshToken });
+
+        const { accessToken, tokenType, refreshToken: newRefreshToken } = data.data;
+
+        localStorage.setItem('accessToken', accessToken);
+        localStorage.setItem('tokenType', tokenType);
+        if (newRefreshToken) {
+          localStorage.setItem('refreshToken', newRefreshToken);
+        }
+
+        // Update the original request with new token
+        originalRequest.headers['Authorization'] = `${tokenType} ${accessToken}`;
+
+        // Retry the original request
         return api(originalRequest);
       } catch (refreshError) {
-        // Handle refresh token failure (e.g., redirect to login)
-        console.error("Session expired. Please login again.");
-        localStorage.removeItem('accessToken');
+        localStorage.clear();
         window.location.href = '/login';
         return Promise.reject(refreshError);
       }
     }
+
     return Promise.reject(error);
   }
 );

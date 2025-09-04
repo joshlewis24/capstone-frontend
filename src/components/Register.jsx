@@ -415,7 +415,7 @@ const Register = () => {
                   to="/login" 
                   className="text-blue-600 hover:text-blue-500 font-medium hover:underline transition-colors"
                 >
-                  Sign in here
+                  Login in here 
                 </Link>
               </p>
             </div>

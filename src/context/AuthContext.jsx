@@ -17,7 +17,14 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (username, password) => {
     const response = await api.post('/auth/login', { username, password });
-    localStorage.setItem('accessToken', response.data.accessToken);
+    
+    const { accessToken, tokenType, refreshToken } = response.data.data;
+    
+    // Save both access token and refresh token in localStorage
+    localStorage.setItem('accessToken', accessToken);
+    localStorage.setItem('tokenType', tokenType);
+    localStorage.setItem('refreshToken', refreshToken); // 👈 Store refresh token
+    
     setUser({ loggedIn: true });
   };
 
@@ -25,18 +32,17 @@ export const AuthProvider = ({ children }) => {
     try {
       await api.post('/auth/logout');
     } catch (error) {
-      console.error("Logout failed", error);
+      console.error('Logout failed', error);
     } finally {
+      // Clear all tokens from localStorage
       localStorage.removeItem('accessToken');
+      localStorage.removeItem('tokenType');
+      localStorage.removeItem('refreshToken'); // 👈 Remove refresh token
       setUser(null);
     }
   };
 
-  const authContextValue = {
-    user,
-    login,
-    logout,
-  };
+  const authContextValue = { user, login, logout };
 
   return (
     <AuthContext.Provider value={authContextValue}>

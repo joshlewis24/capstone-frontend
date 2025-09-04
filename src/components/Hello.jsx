@@ -162,18 +162,7 @@ const Hello = () => {
 
             {/* Actions */}
             <div className="flex flex-col sm:flex-row gap-3 pt-4">
-              <Button
-                onClick={refreshData}
-                disabled={isLoading}
-                className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700"
-              >
-                {isLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Activity className="h-4 w-4" />
-                )}
-                <span>Refresh Data</span>
-              </Button>
+              
               
               <Button
                 variant="outline"

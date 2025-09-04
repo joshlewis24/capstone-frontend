@@ -1,5 +1,5 @@
 // src/components/Login.js
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -39,6 +39,7 @@ const Login = () => {
     return Object.keys(newErrors).length === 0;
   };
 
+  
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -79,7 +80,7 @@ const Login = () => {
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-center text-gray-900">
-            Welcome Back
+            Login 
           </CardTitle>
           <CardDescription className="text-center text-gray-600">
             Enter your credentials to access your account
@@ -95,14 +96,7 @@ const Login = () => {
               </Alert>
             )}
 
-            {/* Demo credentials info */}
-            <div className="bg-blue-50 p-3 rounded-md border border-blue-200">
-              <p className="text-sm text-blue-800">
-                <strong>Demo Credentials:</strong><br />
-                Username: <code className="bg-blue-100 px-1 rounded">demo</code><br />
-                Password: <code className="bg-blue-100 px-1 rounded">Demo123!</code>
-              </p>
-            </div>
+            
 
             <div className="space-y-2">
               <Label htmlFor="username" className="text-sm font-medium text-gray-700">
@@ -166,7 +160,7 @@ const Login = () => {
 
             <Button
               type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700 focus:ring-blue-500 transition-colors"
+              className="w-full bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500 transition-colors"
               disabled={isLoading}
             >
               {isLoading ? (
@@ -175,7 +169,7 @@ const Login = () => {
                   Signing In...
                 </>
               ) : (
-                'Sign In'
+                'Login In'
               )}
             </Button>
 
